@@ -76,13 +76,6 @@ label input:focus,label select:focus,label textarea:focus{border-color:var(--acc
 .rating{margin-top:8px;font-size:14px}
 .stars{color:var(--star);letter-spacing:1px}
 
-/* Usuarios */
-.users{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px}
-.users li{display:flex;gap:14px;align-items:center;padding:14px 18px}
-.users li+li{border-top:1px solid var(--line)}
-.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:hsl(var(--h) 45% 42%);flex:none}
-.users .name{font-weight:600}
-.users .mail{color:var(--ink-2);font-size:14px;overflow-wrap:anywhere}
 
 /* Ventana de reseñas */
 dialog{width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 48px);border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:24px}
@@ -95,14 +88,11 @@ dialog::backdrop{background:rgba(10,16,32,.55)}
 .d-avg .big{font-family:var(--serif);font-size:48px;font-weight:700;line-height:1}
 .count{color:var(--ink-2);font-size:14px}
 .tools{display:flex;gap:10px;flex-wrap:wrap}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
-.chip{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--paper)}
-.chip-x{border:0;background:none;cursor:pointer;color:var(--ink-2);font-size:16px;line-height:1;padding:2px 6px;border-radius:999px}
 .rev{padding:14px 0;border-top:1px solid var(--line)}
 .rev .top{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
 .rev p{margin:6px 0 0;overflow-wrap:anywhere}
-#f-rev,#f-enr{margin-top:12px;padding-top:18px;border-top:1px solid var(--line)}
-#f-rev h3,#f-enr h3{flex:1 1 100%;margin:0;font-size:17px}
+#f-rev{margin-top:12px;padding-top:18px;border-top:1px solid var(--line)}
+#f-rev h3{flex:1 1 100%;margin:0;font-size:17px}
 fieldset{border:0;padding:0;margin:0;min-width:0}
 legend{font-size:14px;font-weight:500;padding:0;margin-bottom:6px}
 .rate{display:flex;gap:8px}
@@ -114,6 +104,20 @@ legend{font-size:14px;font-weight:500;padding:0;margin-bottom:6px}
 .msg{flex:1 1 100%;margin:0;font-size:14px}
 .msg[data-kind="error"]{color:var(--danger)}
 .msg[data-kind="ok"]{color:var(--ok)}
+.account{display:flex;flex-direction:column;gap:8px}
+.who{font-weight:600}
+.mine{font-size:13px;line-height:1.4;color:var(--rail-dim)}
+.rbtn{border:0;border-radius:8px;padding:9px 12px;background:rgba(255,255,255,.12);color:var(--rail-ink);font-weight:600;cursor:pointer;text-align:left}
+.rbtn.main{background:var(--accent);color:var(--accent-ink)}
+.need-auth{display:none}
+body.in .need-auth{display:block}
+#f-auth{margin-top:16px}
+.checks{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto}
+.checks label{flex:0 0 auto;flex-direction:row;align-items:center;gap:10px;font-weight:400}
+.checks input{width:18px;height:18px;padding:0;accent-color:var(--accent)}
+.link{border:0;background:none;padding:0 4px;color:var(--accent);font-size:14px;text-decoration:underline;cursor:pointer}
+.note{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:12px;padding:16px;border:1px dashed var(--line);border-radius:10px}
+.note p{margin:0;flex:1 1 240px}
 .empty{padding:28px;border:1px dashed var(--line);border-radius:12px;color:var(--ink-2)}
 .empty strong{display:block;color:var(--ink);margin-bottom:4px}
 .empty.error strong{color:var(--danger)}
@@ -131,6 +135,7 @@ legend{font-size:14px;font-weight:500;padding:0;margin-bottom:6px}
   .brand small{display:none}
   .nav{flex-direction:row}
   .status{margin:0 0 0 auto}
+  .account{flex-direction:row;flex-wrap:wrap;align-items:center}
   main{padding-top:28px}
 }
 </style>
@@ -142,8 +147,8 @@ legend{font-size:14px;font-weight:500;padding:0;margin-bottom:6px}
     <nav class="nav" aria-label="Secciones">
       <a href="#asignaturas" id="nav-asignaturas">Asignaturas <span class="n" id="n-sig"></span></a>
       <a href="#grados" id="nav-grados">Grados <span class="n" id="n-deg"></span></a>
-      <a href="#usuarios" id="nav-usuarios">Usuarios <span class="n" id="n-usr"></span></a>
     </nav>
+    <div class="account" id="account"></div>
     <div class="status" id="status" data-ok="unknown"><span class="dot"></span><span id="status-text">Conectando…</span></div>
   </aside>
 
@@ -152,14 +157,14 @@ legend{font-size:14px;font-weight:500;padding:0;margin-bottom:6px}
       <div class="head">
         <div>
           <h1 id="t-sig">Asignaturas</h1>
-          <p class="lead">Todas las asignaturas registradas, agrupadas por curso. El color de la barra indica el grado. Pulsa una asignatura para leer y escribir reseñas.</p>
+          <p class="lead">Todas las asignaturas registradas, agrupadas por curso. El color de la barra indica el grado. Pulsa una asignatura para leer sus reseñas; para escribir una necesitas iniciar sesión y estar matriculado en su grado.</p>
         </div>
         <div class="tools">
           <select class="search" id="fdeg" aria-label="Filtrar por grado"><option value="">Todos los grados</option></select>
           <input class="search" id="q" type="search" placeholder="Buscar por código" aria-label="Buscar asignatura por código">
         </div>
       </div>
-      <div class="panel">
+      <div class="panel need-auth">
         <h2>Añadir asignatura</h2>
         <form id="f-sig">
           <label>Código<input name="id" required maxlength="40" placeholder="p. ej. ES-101"></label>
@@ -178,7 +183,7 @@ legend{font-size:14px;font-weight:500;padding:0;margin-bottom:6px}
           <p class="lead">Titulaciones que agrupan las asignaturas. Pulsa una para ver solo sus asignaturas.</p>
         </div>
       </div>
-      <div class="panel">
+      <div class="panel need-auth">
         <h2>Añadir grado</h2>
         <form id="f-deg">
           <label>Número<input name="id" type="number" min="1" required placeholder="3"></label>
@@ -187,24 +192,6 @@ legend{font-size:14px;font-weight:500;padding:0;margin-bottom:6px}
         </form>
       </div>
       <div id="list-deg"></div>
-    </section>
-
-    <section id="view-usuarios" aria-labelledby="t-usr" hidden>
-      <div class="head">
-        <div>
-          <h1 id="t-usr">Usuarios</h1>
-          <p class="lead">Personas registradas que pueden dejar reseñas.</p>
-        </div>
-      </div>
-      <div class="panel">
-        <h2>Añadir usuario</h2>
-        <form id="f-usr">
-          <label>Nombre de usuario<input name="username" required maxlength="40" placeholder="p. ej. lucia"></label>
-          <label>Correo electrónico<input name="email" type="email" required placeholder="lucia@usc.es"></label>
-          <button class="btn" type="submit">Crear usuario</button>
-        </form>
-      </div>
-      <div id="list-usr"></div>
     </section>
   </main>
 </div>
@@ -215,29 +202,35 @@ legend{font-size:14px;font-weight:500;padding:0;margin-bottom:6px}
   </div>
   <div class="d-avg" id="d-avg"></div>
   <div id="d-reviews"></div>
-  <form id="f-enr">
-    <h3>Matrículas</h3>
-    <p class="msg" id="enr-info"></p>
-    <label>Usuario<select name="userId" required></select></label>
-    <label>Curso académico<input name="academicYear" maxlength="9" placeholder="2024/2025"></label>
-    <button class="btn" type="submit">Matricular</button>
-    <p class="msg" id="enr-msg" role="status"></p>
-  </form>
+  <div class="note" id="rev-note" hidden><p id="rev-note-t"></p><button class="btn" id="rev-note-b" type="button"></button></div>
   <form id="f-rev">
     <h3>Escribir una reseña</h3>
-    <label class="full">Usuario<select name="userId" required></select></label>
-    <p class="msg" id="no-users" hidden>Solo pueden opinar los usuarios matriculados en esta asignatura. Matricula a alguien con el formulario de arriba.</p>
     <fieldset class="full"><legend>Nota de 1 a 5</legend><div class="rate" id="rate"></div></fieldset>
     <label class="full">Comentario<textarea name="text" rows="3" maxlength="500" placeholder="¿Qué te pareció la asignatura?"></textarea></label>
     <button class="btn" type="submit">Publicar reseña</button>
     <p class="msg" id="rev-msg" role="status"></p>
   </form>
 </dialog>
+<dialog id="adlg" aria-labelledby="a-title">
+  <div class="d-head">
+    <div><h2 id="a-title"></h2><div class="d-sub" id="a-sub"></div></div>
+    <button class="x" id="a-close" type="button" aria-label="Cerrar">×</button>
+  </div>
+  <form id="f-auth">
+    <label class="full" data-f="username">Usuario<input name="username" required maxlength="40" autocomplete="username"></label>
+    <label class="full" data-f="email">Correo electrónico<input name="email" type="email" required autocomplete="email"></label>
+    <label class="full" data-f="password">Contraseña<input name="password" type="password" required autocomplete="current-password"></label>
+    <fieldset class="full" data-f="degrees"><legend>Grados en los que estás matriculado</legend><div class="checks" id="a-degs"></div></fieldset>
+    <button class="btn" type="submit"></button>
+    <button class="link" id="a-switch" type="button"></button>
+    <p class="msg" id="a-msg" role="status"></p>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const $ = s => document.querySelector(s);
-const state = { signatures: [], users: [], degrees: [], enroll: {}, avg: {} };
+const state = { signatures: [], degrees: [], avg: {} };
 
 function el(tag, cls, text){
   const e = document.createElement(tag);
@@ -247,8 +240,47 @@ function el(tag, cls, text){
 }
 const hue = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
 
+const AUTH_KEY = 'sigrate.auth';
+let auth = { access: null, refresh: null, me: null };
+try { Object.assign(auth, JSON.parse(localStorage.getItem(AUTH_KEY)) || {}, { me: null }); } catch (_) {}
+
+function saveAuth(){
+  try { localStorage.setItem(AUTH_KEY, JSON.stringify({ access: auth.access, refresh: auth.refresh })); } catch (_) {}
+}
+function clearAuth(){
+  auth = { access: null, refresh: null, me: null };
+  saveAuth();
+  renderAccount();
+}
+
+let refreshing = null;
+function refreshTokens(){
+  refreshing = refreshing || (async () => {
+    try {
+      const r = await fetch('/auth/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: auth.refresh }) });
+      if (!r.ok) return false;
+      const t = await r.json();
+      auth.access = t.accessToken;
+      auth.refresh = t.refreshToken;
+      saveAuth();
+      return true;
+    } catch (_) { return false; } finally { refreshing = null; }
+  })();
+  return refreshing;
+}
+
+function send(path, options){
+  const headers = { 'Content-Type': 'application/json' };
+  if (auth.access && !path.startsWith('/auth/')) headers.Authorization = 'Bearer ' + auth.access;
+  return fetch(path, { ...options, headers });
+}
+
 async function api(path, options){
-  const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...options });
+  let res = await send(path, options);
+  if (res.status === 401 && auth.access && !path.startsWith('/auth/')){
+    if (!(auth.refresh && await refreshTokens())) clearAuth();
+    res = await send(path, options);
+  }
   if (!res.ok){
     let detail;
     try { const j = await res.json(); detail = j.detail || j.message; } catch (_) {}
@@ -317,52 +349,18 @@ function renderSignatures(){
   });
 }
 
-function renderUsers(){
-  const box = $('#list-usr');
-  box.replaceChildren();
-  if (!state.users.length){
-    box.append(empty('Todavía no hay usuarios', 'Crea el primero con el formulario de arriba.'));
-    return;
-  }
-  const ul = el('ul', 'users');
-  state.users.forEach(u => {
-    const li = el('li');
-    const av = el('div', 'avatar', (u.username || '?').slice(0, 1).toUpperCase());
-    av.style.setProperty('--h', hue(u.username));
-    const info = el('div');
-    const chips = el('div', 'chips');
-    const ens = state.enroll[u.id] || [];
-    if (!ens.length) chips.append(el('span', 'count', 'Sin matrículas'));
-    ens.forEach(en => {
-      const c = el('span', 'chip', en.signatureId + (en.academicYear ? ' ' + en.academicYear : ''));
-      const x = el('button', 'chip-x', '×');
-      x.type = 'button';
-      x.setAttribute('aria-label', 'Quitar la matrícula de ' + en.signatureId + ' a ' + u.username);
-      x.addEventListener('click', () => unenroll(u, en.signatureId));
-      c.append(x);
-      chips.append(c);
-    });
-    info.append(el('div', 'name', u.username), el('div', 'mail', u.email), chips);
-    li.append(av, info);
-    ul.append(li);
-  });
-  box.append(ul);
-}
-
 async function load(){
-  const [sig, usr, deg] = await Promise.allSettled([api('/signatures'), api('/users'), api('/degrees')]);
-  setStatus(sig.status === 'fulfilled' || usr.status === 'fulfilled' || deg.status === 'fulfilled');
+  const [sig, deg] = await Promise.allSettled([api('/signatures'), api('/degrees')]);
+  setStatus(sig.status === 'fulfilled' || deg.status === 'fulfilled');
   const fail = (box, what, r) => $(box).replaceChildren(empty('No se pudieron cargar ' + what, r.reason.message + '. Comprueba que la aplicación Spring Boot está arrancada y que la base de datos responde.', true));
   if (deg.status === 'fulfilled') state.degrees = deg.value;
-  if (usr.status === 'fulfilled'){ state.users = usr.value; await loadEnrollments(); }
   if (sig.status === 'fulfilled'){ state.signatures = sig.value; await loadAverages(); }
   renderDegrees();
   if (deg.status !== 'fulfilled') fail('#list-deg', 'los grados', deg);
   if (sig.status === 'fulfilled') renderSignatures(); else fail('#list-sig', 'las asignaturas', sig);
-  if (usr.status === 'fulfilled') renderUsers(); else fail('#list-usr', 'los usuarios', usr);
   $('#n-sig').textContent = sig.status === 'fulfilled' ? state.signatures.length : '';
-  $('#n-usr').textContent = usr.status === 'fulfilled' ? state.users.length : '';
   $('#n-deg').textContent = deg.status === 'fulfilled' ? state.degrees.length : '';
+  renderAccount();
 }
 
 function handleForm(formSel, build, path, okMsg, conflictMsg){
@@ -377,7 +375,7 @@ function handleForm(formSel, build, path, okMsg, conflictMsg){
       toast(okMsg);
       await load();
     } catch (err) {
-      toast(err.status === 409 ? conflictMsg : 'No se pudo guardar: ' + err.message, 'error');
+      toast(err.status === 409 ? conflictMsg : err.status === 401 ? 'Inicia sesión para hacer esto.' : 'No se pudo guardar: ' + err.message, 'error');
     } finally {
       btn.disabled = false;
     }
@@ -387,9 +385,6 @@ function handleForm(formSel, build, path, okMsg, conflictMsg){
 handleForm('#f-sig',
   f => ({ id: f.get('id').trim(), year: Number(f.get('year')), degreeId: Number(f.get('degreeId')) }),
   '/signatures', 'Asignatura creada', 'Ya existe una asignatura con ese código.');
-handleForm('#f-usr',
-  f => ({ username: f.get('username').trim(), email: f.get('email').trim() }),
-  '/users', 'Usuario creado', 'Ya existe un usuario con ese nombre.');
 handleForm('#f-deg',
   f => ({ id: Number(f.get('id')), name: f.get('name').trim() }),
   '/degrees', 'Grado creado', 'Ya existe un grado con ese número.');
@@ -446,10 +441,9 @@ async function refreshReviews(){
     box.replaceChildren();
     if (!revs.length) box.append(empty('Sé la primera persona en opinar', 'Escribe una reseña con el formulario de abajo.'));
     revs.sort((x, y) => y.id - x.id).forEach(r => {
-      const u = state.users.find(u => u.id === r.userId);
       const item = el('div', 'rev');
       const top = el('div', 'top');
-      top.append(el('strong', '', u ? u.username : 'Usuario ' + r.userId), starSpan(r.rating),
+      top.append(el('strong', '', r.username || 'Usuario ' + r.userId), starSpan(r.rating),
         el('span', 'count', r.date ? new Date(r.date).toLocaleDateString('es-ES') : ''));
       item.append(top);
       if (r.text) item.append(el('p', '', r.text));
@@ -467,8 +461,7 @@ function openSignature(s){
   $('#d-sub').textContent = s.year + 'º curso, ' + degName(s.degreeId);
   $('#d-avg').replaceChildren();
   $('#d-reviews').replaceChildren();
-  fillEnrollUI();
-  setMsg('#enr-msg', '');
+  renderReviewForm();
   revMsg('');
   $('#dlg').showModal();
   refreshReviews();
@@ -493,18 +486,158 @@ $('#f-rev').addEventListener('submit', async e => {
   try {
     await api('/signatures/' + encodeURIComponent(current.id) + '/reviews', {
       method: 'POST',
-      body: JSON.stringify({ userId: Number(d.get('userId')), rating: Number(d.get('rating')), text: d.get('text').trim() })
+      body: JSON.stringify({ rating: Number(d.get('rating')), text: d.get('text').trim() })
     });
     f.querySelector('textarea').value = '';
     f.querySelectorAll('input[name=rating]').forEach(r => { r.checked = false; });
     revMsg('Reseña publicada', 'ok');
     await refreshReviews();
   } catch (err){
-    revMsg('No se pudo guardar: ' + err.message, 'error');
+    revMsg(err.status === 401 ? 'Tu sesión ha caducado. Inicia sesión de nuevo.' : 'No se pudo guardar: ' + err.message, 'error');
   } finally {
     btn.disabled = false;
   }
 });
+
+function renderReviewForm(){
+  let text = '', label = '', fn = null;
+  if (!auth.me){
+    text = 'Inicia sesión para escribir una reseña.';
+    label = 'Iniciar sesión';
+    fn = () => openAuth('login');
+  } else if (!auth.me.degreeIds.includes(current.degreeId)){
+    text = 'Esta asignatura es de «' + degName(current.degreeId) + '». Solo puedes opinar sobre los grados en los que estás matriculado.';
+    label = 'Cambiar mis grados';
+    fn = () => openAuth('degrees');
+  }
+  $('#rev-note').hidden = !fn;
+  $('#f-rev').hidden = !!fn;
+  if (fn){
+    $('#rev-note-t').textContent = text;
+    const b = $('#rev-note-b');
+    b.textContent = label;
+    b.onclick = () => { $('#dlg').close(); fn(); };
+  }
+}
+
+function renderAccount(){
+  const box = $('#account');
+  box.replaceChildren();
+  document.body.classList.toggle('in', !!auth.me);
+  const btn = (label, fn, main) => {
+    const b = el('button', 'rbtn' + (main ? ' main' : ''), label);
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  };
+  if (!auth.me){
+    box.append(btn('Iniciar sesión', () => openAuth('login'), true), btn('Crear cuenta', () => openAuth('register')));
+    return;
+  }
+  box.append(el('div', 'who', auth.me.username),
+    el('div', 'mine', 'Mis grados: ' + (auth.me.degreeIds.map(degName).join(', ') || 'ninguno')),
+    btn('Cambiar mis grados', () => openAuth('degrees')),
+    btn('Cerrar sesión', logout));
+}
+
+const MODES = {
+  login: { title: 'Iniciar sesión', sub: 'Entra con tu usuario y contraseña.', fields: ['username', 'password'], btn: 'Entrar', alt: ['¿No tienes cuenta? Crear una', 'register'] },
+  register: { title: 'Crear cuenta', sub: 'Elige los grados en los que estás matriculado: solo podrás opinar sobre sus asignaturas.', fields: ['username', 'email', 'password', 'degrees'], btn: 'Crear cuenta', alt: ['¿Ya tienes cuenta? Iniciar sesión', 'login'] },
+  degrees: { title: 'Mis grados', sub: 'Marca los grados en los que estás matriculado. Solo podrás opinar sobre sus asignaturas.', fields: ['degrees'], btn: 'Guardar grados' }
+};
+let authMode = 'login';
+
+function openAuth(mode){
+  authMode = mode;
+  const m = MODES[mode], f = $('#f-auth');
+  f.reset();
+  $('#a-title').textContent = m.title;
+  $('#a-sub').textContent = m.sub;
+  f.querySelectorAll('[data-f]').forEach(n => {
+    const on = m.fields.includes(n.dataset.f);
+    n.hidden = !on;
+    n.querySelectorAll('input').forEach(i => { i.disabled = !on; });
+  });
+  if (mode === 'register') f.password.minLength = 8; else f.password.removeAttribute('minlength');
+  f.password.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+  f.querySelector('button[type=submit]').textContent = m.btn;
+  const sw = $('#a-switch');
+  sw.hidden = !m.alt;
+  if (m.alt){ sw.textContent = m.alt[0]; sw.onclick = () => openAuth(m.alt[1]); }
+  const box = $('#a-degs');
+  box.replaceChildren();
+  if (m.fields.includes('degrees')){
+    const mine = mode === 'degrees' && auth.me ? auth.me.degreeIds : [];
+    state.degrees.forEach(d => {
+      const l = el('label');
+      const c = document.createElement('input');
+      c.type = 'checkbox'; c.name = 'degreeIds'; c.value = d.id; c.checked = mine.includes(d.id);
+      l.append(c, document.createTextNode(d.name));
+      box.append(l);
+    });
+    if (!state.degrees.length) box.append(el('span', 'count', 'Todavía no hay grados: añádelos en data.sql.'));
+  }
+  setMsg('#a-msg', '');
+  if (!$('#adlg').open) $('#adlg').showModal();
+}
+
+function authError(err){
+  if (err.status === 401) return authMode === 'login' ? 'Usuario o contraseña incorrectos.' : 'Tu sesión ha caducado. Inicia sesión de nuevo.';
+  if (err.status === 409) return 'Ya existe una cuenta con ese usuario o correo.';
+  if (err.status === 400) return 'Revisa los datos: correo válido, contraseña de 8 o más caracteres y al menos un grado.';
+  return err.message;
+}
+
+$('#f-auth').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  const btn = f.querySelector('button[type=submit]');
+  const d = new FormData(f);
+  const ids = d.getAll('degreeIds').map(Number);
+  if (authMode !== 'login' && !ids.length){ setMsg('#a-msg', 'Elige al menos un grado.', 'error'); return; }
+  btn.disabled = true;
+  setMsg('#a-msg', '');
+  try {
+    if (authMode === 'degrees'){
+      auth.me = await api('/users/me/degrees', { method: 'PUT', body: JSON.stringify({ degreeIds: ids }) });
+      toast('Grados actualizados');
+    } else {
+      const username = d.get('username').trim(), password = d.get('password');
+      if (authMode === 'register'){
+        await api('/auth/register', { method: 'POST', body: JSON.stringify({ username, email: d.get('email').trim(), password, degreeIds: ids }) });
+      }
+      const t = await api('/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) });
+      auth.access = t.accessToken;
+      auth.refresh = t.refreshToken;
+      saveAuth();
+      auth.me = await api('/users/me');
+      toast('Sesión iniciada como ' + auth.me.username);
+    }
+    renderAccount();
+    const needDegrees = authMode === 'login' && !auth.me.degreeIds.length;
+    $('#adlg').close();
+    if (needDegrees) openAuth('degrees');
+  } catch (err){
+    setMsg('#a-msg', authError(err), 'error');
+  } finally {
+    btn.disabled = false;
+  }
+});
+$('#a-close').addEventListener('click', () => $('#adlg').close());
+
+async function logout(){
+  const rt = auth.refresh;
+  clearAuth();
+  toast('Sesión cerrada');
+  if (rt){
+    try { await fetch('/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: rt }) }); } catch (_) {}
+  }
+}
+
+async function restore(){
+  if (!auth.access && !auth.refresh){ renderAccount(); return; }
+  try { auth.me = await api('/users/me'); } catch (_) { clearAuth(); }
+}
 
 $('#q').addEventListener('input', renderSignatures);
 $('#fdeg').addEventListener('change', renderSignatures);
@@ -541,72 +674,15 @@ function renderDegrees(){
   box.append(ul);
 }
 
-async function loadEnrollments(){
-  state.enroll = {};
-  await Promise.all(state.users.map(async u => {
-    try { state.enroll[u.id] = await api('/users/' + u.id + '/enrollments'); }
-    catch (_) { state.enroll[u.id] = []; }
-  }));
-}
-
 function setMsg(sel, text, kind){
   const m = $(sel);
   m.textContent = text || '';
   m.dataset.kind = kind || '';
 }
 
-function fillEnrollUI(){
-  const yes = state.users.filter(u => (state.enroll[u.id] || []).some(e => e.signatureId === current.id));
-  const no = state.users.filter(u => !yes.includes(u));
-  const fill = (sel, users) => { sel.replaceChildren(); users.forEach(u => sel.append(new Option(u.username, u.id))); };
-  fill($('#f-enr select'), no);
-  fill($('#f-rev select'), yes);
-  $('#enr-info').textContent = !state.users.length ? 'Crea primero un usuario en la sección Usuarios.'
-    : yes.length ? 'Matriculados: ' + yes.map(u => u.username).join(', ') : 'Todavía no hay nadie matriculado.';
-  $('#f-enr button[type=submit]').disabled = !no.length;
-  $('#no-users').hidden = yes.length > 0;
-  $('#f-rev button[type=submit]').disabled = !yes.length;
-}
-
-$('#f-enr').addEventListener('submit', async e => {
-  e.preventDefault();
-  const f = e.currentTarget;
-  const btn = f.querySelector('button[type=submit]');
-  const d = new FormData(f);
-  btn.disabled = true;
-  setMsg('#enr-msg', '');
-  try {
-    await api('/users/' + d.get('userId') + '/enrollments', {
-      method: 'POST',
-      body: JSON.stringify({ signatureId: current.id, academicYear: d.get('academicYear').trim() || null })
-    });
-    f.querySelector('input').value = '';
-    await loadEnrollments();
-    fillEnrollUI();
-    renderUsers();
-    setMsg('#enr-msg', 'Matrícula registrada', 'ok');
-  } catch (err){
-    btn.disabled = false;
-    setMsg('#enr-msg', 'No se pudo matricular: ' + err.message, 'error');
-  }
-});
-
-async function unenroll(u, sid){
-  if (!confirm('¿Quitar la matrícula de ' + sid + ' a ' + u.username + '? Sus reseñas se conservan.')) return;
-  try {
-    await api('/users/' + u.id + '/enrollments/' + encodeURIComponent(sid), { method: 'DELETE' });
-    toast('Matrícula eliminada');
-    await loadEnrollments();
-    renderUsers();
-  } catch (err){
-    toast('No se pudo quitar la matrícula: ' + err.message, 'error');
-  }
-}
-
 function route(){
-  const h = location.hash.slice(1);
-  const v = h === 'grados' || h === 'usuarios' ? h : 'asignaturas';
-  ['asignaturas', 'grados', 'usuarios'].forEach(n => {
+  const v = location.hash === '#grados' ? 'grados' : 'asignaturas';
+  ['asignaturas', 'grados'].forEach(n => {
     $('#view-' + n).hidden = n !== v;
     const a = $('#nav-' + n);
     if (n === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -615,7 +691,10 @@ function route(){
 }
 window.addEventListener('hashchange', route);
 route();
-load();
+Promise.all([restore(), load()]).then(() => {
+  renderAccount();
+  if (auth.me && !auth.me.degreeIds.length) openAuth('degrees');
+});
 </script>
 </body>
 </html>
