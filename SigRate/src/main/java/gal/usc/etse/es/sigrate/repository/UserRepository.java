@@ -15,6 +15,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByUsername(String username);
     Boolean existsByEmail(String email);
     Boolean existsByUsername(String username);
+    Boolean existsByUsernameAndDegrees_Id(String username, int degreeId);
 
     @Query("SELECT u FROM User u WHERE u.email LIKE %:dominio")
     List<User> buscarPorDominioEmail(@Param("dominio") String dominio);

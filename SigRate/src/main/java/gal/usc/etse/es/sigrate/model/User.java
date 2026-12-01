@@ -32,6 +32,12 @@ public class User {
     private List<Review> reviews = new ArrayList<>();
     @ElementCollection(fetch = FetchType.EAGER)
     private Set<String> roles = new HashSet<>();
+    @ManyToMany
+    @JoinTable(name = "user_degrees",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "degree_id"))
+    private Set<Degree> degrees = new HashSet<>();
+
 
     public User(Long id, String username, String email) {
         this.id = id;

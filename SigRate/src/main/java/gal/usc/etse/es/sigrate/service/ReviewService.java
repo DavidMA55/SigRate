@@ -4,7 +4,6 @@ import gal.usc.etse.es.sigrate.model.Review;
 import gal.usc.etse.es.sigrate.model.Signature;
 import gal.usc.etse.es.sigrate.model.User;
 import gal.usc.etse.es.sigrate.model.dto.ReviewDTO;
-import gal.usc.etse.es.sigrate.repository.EnrollmentRepository;
 import gal.usc.etse.es.sigrate.repository.ReviewRepository;
 import gal.usc.etse.es.sigrate.repository.SignatureRepository;
 import gal.usc.etse.es.sigrate.repository.UserRepository;
@@ -21,36 +20,30 @@ public class ReviewService {
     private final ReviewRepository reviewRepository;
     private final SignatureRepository signatureRepository;
     private final UserRepository userRepository;
-    private final EnrollmentRepository enrollmentRepository;
 
     public ReviewService(ReviewRepository reviewRepository,
                          SignatureRepository signatureRepository,
-                         UserRepository userRepository,
-                         EnrollmentRepository enrollmentRepository) {
+                         UserRepository userRepository) {
         this.reviewRepository = reviewRepository;
         this.signatureRepository = signatureRepository;
         this.userRepository = userRepository;
-        this.enrollmentRepository = enrollmentRepository;
     }
 
     @Transactional
-    public ReviewDTO create(String signatureId, ReviewDTO dto, String username){
+    public ReviewDTO create(String signatureId, ReviewDTO dto, String username) {
         if (dto.rating() < 1 || dto.rating() > 5) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "La nota debe estar entre 1 y 5");
-        }
-        if (dto.userId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Falta el id del usuario");
-
         }
         Signature signature = findSignature(signatureId);
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "No existe el usuario " + username));
 
-        if (!enrollmentRepository.existsByUserIdAndSignatureId(user.getId(), signature.getId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo puedes reseñas asignaturas que hayas cursado");
+        if (!userRepository.existsByUsernameAndDegrees_Id(username, signature.getDegree().getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Solo puedes reseñar asignaturas de tus grados. Esta es de «"
+                            + signature.getDegree().getName() + "»");
         }
 
         Review review = new Review();
@@ -59,7 +52,6 @@ public class ReviewService {
         review.setRating(dto.rating());
         review.setText(dto.text());
         review.setDate(LocalDateTime.now());
-
         return ReviewDTO.from(reviewRepository.save(review));
     }
 

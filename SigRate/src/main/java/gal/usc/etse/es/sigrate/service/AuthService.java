@@ -32,19 +32,21 @@ public class AuthService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserService userService;
 
     public AuthService(AuthenticationManager authenticationManager, JwtService jwtService,
                        RefreshTokenRepository refreshTokenRepository, UserRepository userRepository,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder, UserService userService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.refreshTokenRepository = refreshTokenRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.userService = userService;
     }
 
     @Transactional
-    public UserDTO register(RegisterRequestDTO data){
+    public UserDTO register(RegisterRequestDTO data) {
         if (userRepository.existsByUsername(data.username())) {
             throw new DuplicatedUserException(data.username());
         }
@@ -57,6 +59,7 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(data.password()));
         user.setRoles(Set.of("USER"));
         user.setActive(true);
+        user.setDegrees(userService.findDegrees(data.degreeIds()));
         return UserDTO.from(userRepository.save(user));
     }
 
@@ -106,7 +109,7 @@ public class AuthService {
 
     @Transactional
     public void logout(String receivedToken) {
-        refreshTokenRepository.findByTokenAndRevokedFalse(receivedToken)
+        refreshTokenRepository.findByTokenRevokedFalse(receivedToken)
                 .ifPresent(rt -> {
                     rt.setRevoked(true);
                     refreshTokenRepository.save(rt);

@@ -2,6 +2,7 @@ package gal.usc.etse.es.sigrate.controller;
 
 import gal.usc.etse.es.sigrate.model.dto.*;
 import gal.usc.etse.es.sigrate.service.AuthService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,7 +17,7 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public UserDTO register(@RequestBody RegisterRequestDTO data) {
+    public UserDTO register(@Valid @RequestBody RegisterRequestDTO data) {
         return authService.register(data);
     }
 
