@@ -109,7 +109,7 @@ public class AuthService {
 
     @Transactional
     public void logout(String receivedToken) {
-        refreshTokenRepository.findByTokenRevokedFalse(receivedToken)
+        refreshTokenRepository.findByTokenAndRevokedFalse(receivedToken)
                 .ifPresent(rt -> {
                     rt.setRevoked(true);
                     refreshTokenRepository.save(rt);
