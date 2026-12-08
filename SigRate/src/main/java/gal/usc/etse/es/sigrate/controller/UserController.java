@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import gal.usc.etse.es.sigrate.service.UserService;
@@ -32,10 +33,12 @@ public class UserController {
     @Operation(summary = "Listar los usuarios", description = "Requiere sesión iniciada.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lista de usuarios"),
-            @ApiResponse(responseCode = "401", description = "Falta el token o ha caducado")
+            @ApiResponse(responseCode = "401", description = "Falta el token o ha caducado"),
+            @ApiResponse(responseCode = "403", description = "Solo los administradores pueden ver otros usuarios")
     })
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
-    public ResponseEntity<List<UserDTO>> getAlUsers() {
+    public ResponseEntity<List<UserDTO>> getAllUsers() {
         return ResponseEntity.ok(users.get());
     }
 
@@ -43,8 +46,10 @@ public class UserController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Usuario encontrado"),
             @ApiResponse(responseCode = "401", description = "Falta el token o ha caducado"),
+            @ApiResponse(responseCode = "403", description = "Solo los administradores pueden ver otros usuarios"),
             @ApiResponse(responseCode = "404", description = "El usuario no existe")
     })
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/dto/{id}")
     public ResponseEntity<UserDTO> getUserDtoById(@PathVariable Long id) {
         UserDTO dto = users.getById(id);

@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.servlet.mvc.method.annotation.MvcUriComponentsBuilder;
@@ -48,8 +49,10 @@ public class SignatureController {
             @ApiResponse(responseCode = "201", description = "Asignatura creada"),
             @ApiResponse(responseCode = "400", description = "El grado indicado no existe"),
             @ApiResponse(responseCode = "401", description = "Falta el token o ha caducado"),
+            @ApiResponse(responseCode = "403", description = "Solo los administradores pueden crear asignaturas"),
             @ApiResponse(responseCode = "409", description = "Ya existe una asignatura con ese código")
     })
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<SignatureDTO> add(@RequestBody SignatureDTO signature)
             throws DuplicatedSignatureException {

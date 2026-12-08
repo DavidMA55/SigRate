@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -45,8 +46,10 @@ public class DegreeController {
             @ApiResponse(responseCode = "201", description = "Grado creado"),
             @ApiResponse(responseCode = "400", description = "El nombre del grado está vacío"),
             @ApiResponse(responseCode = "401", description = "Falta el token o ha caducado"),
+            @ApiResponse(responseCode = "403", description = "Solo los administradores pueden crear grados"),
             @ApiResponse(responseCode = "409", description = "Ya existe un grado con ese id")
     })
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<DegreeDTO> create(@RequestBody DegreeDTO degreeDTO){
         DegreeDTO created = degreeService.create(degreeDTO);
