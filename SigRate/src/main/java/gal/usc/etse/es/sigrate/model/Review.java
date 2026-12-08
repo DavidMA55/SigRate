@@ -8,7 +8,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table
+@Table(uniqueConstraints = @UniqueConstraint(columnNames = {"signature_id", "user_id"}))
 @Getter
 @Setter
 public class Review {
@@ -22,4 +22,6 @@ public class Review {
     private Signature signature;
     @ManyToOne(fetch = FetchType.LAZY)
     private User user;
+    private Integer difficulty;
+    private Integer workload;
 }

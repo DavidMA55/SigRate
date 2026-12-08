@@ -2,12 +2,15 @@ package gal.usc.etse.es.sigrate.controller;
 
 
 import gal.usc.etse.es.sigrate.model.dto.ReviewDTO;
+import gal.usc.etse.es.sigrate.model.dto.ReviewUpdateDTO;
+import gal.usc.etse.es.sigrate.model.dto.SignatureStatsDTO;
 import gal.usc.etse.es.sigrate.service.ReviewService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -62,5 +65,32 @@ public class ReviewController {
     @GetMapping("/average")
     public  ResponseEntity<Map<String, Double>> average(@PathVariable String signatureId) {
         return ResponseEntity.ok(Map.of("average", reviewService.getAverage(signatureId)));
+    }
+
+    @PutMapping("/{reviewId}")
+    public ResponseEntity<ReviewDTO> update(@PathVariable String signatureId,
+                                            @PathVariable Long reviewId,
+                                            @RequestBody @Valid ReviewUpdateDTO dto,
+                                            Authentication auth) {
+        return ResponseEntity.ok(reviewService.update(
+                signatureId, reviewId, dto, auth.getName(), isAdmin(auth)));
+    }
+
+    @DeleteMapping("/{reviewId}")
+    public ResponseEntity<Void> delete(@PathVariable String signatureId,
+                                       @PathVariable Long reviewId,
+                                       Authentication auth) {
+        reviewService.delete(signatureId, reviewId, auth.getName(), isAdmin(auth));
+        return ResponseEntity.noContent().build();
+    }
+
+    private boolean isAdmin(Authentication auth) {
+        return auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    @GetMapping("/stats")
+    public ResponseEntity<SignatureStatsDTO> stats(@PathVariable String signatureId) {
+        return ResponseEntity.ok(reviewService.getStats(signatureId));
     }
 }
