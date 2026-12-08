@@ -16,6 +16,10 @@ public record ReviewDTO(@Schema(description = "Id de la reseña", example = "12"
                         String signatureId,
                         @Schema(description = "Nota de 1 a 5", example = "5", minimum = "1", maximum = "5")
                         int rating,
+                        @Schema(description = "Dificultad de 1 a 5", example = "5", minimum = "1", maximum = "5")
+                        int difficulty,
+                        @Schema(description = "Carga de trabajo de 1 a 5", example = "5", minimum = "1", maximum = "5")
+                        int workload,
                         @Schema(description = "Comentario opcional", example = "Muy buena asignatura, con prácticas útiles")
                         String text,
                         @Schema(description = "Fecha y hora de publicación", example = "2026-12-01T12:41:46", accessMode = Schema.AccessMode.READ_ONLY)
@@ -27,6 +31,8 @@ public record ReviewDTO(@Schema(description = "Id de la reseña", example = "12"
                 review.getUser().getUsername(),
                 review.getSignature().getId(),
                 review.getRating(),
+                review.getDifficulty(),
+                review.getWorkload(),
                 review.getText(),
                 review.getDate());
     }
