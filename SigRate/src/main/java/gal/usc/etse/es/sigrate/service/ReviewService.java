@@ -6,7 +6,6 @@ import gal.usc.etse.es.sigrate.model.User;
 import gal.usc.etse.es.sigrate.model.dto.ReviewDTO;
 import gal.usc.etse.es.sigrate.model.dto.ReviewUpdateDTO;
 import gal.usc.etse.es.sigrate.model.dto.SignatureStatsDTO;
-import gal.usc.etse.es.sigrate.repository.EnrollmentRepository;
 import gal.usc.etse.es.sigrate.repository.ReviewRepository;
 import gal.usc.etse.es.sigrate.repository.SignatureRepository;
 import gal.usc.etse.es.sigrate.repository.UserRepository;
@@ -23,29 +22,41 @@ public class ReviewService {
     private final ReviewRepository reviewRepository;
     private final SignatureRepository signatureRepository;
     private final UserRepository userRepository;
-    private final EnrollmentRepository enrollmentRepository;
 
     public ReviewService(ReviewRepository reviewRepository,
                          SignatureRepository signatureRepository,
-                         UserRepository userRepository,
-                         EnrollmentRepository enrollmentRepository) {
+                         UserRepository userRepository) {
         this.reviewRepository = reviewRepository;
         this.signatureRepository = signatureRepository;
         this.userRepository = userRepository;
-        this.enrollmentRepository = enrollmentRepository;
+    }
+
+    private static void checkScore(String name, Integer value, boolean required) {
+        if (value == null) {
+            if (required) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, name + " es obligatoria");
+            return;
+        }
+        if (value < 1 || value > 5) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, name + " debe estar entre 1 y 5");
+        }
     }
 
     @Transactional
     public ReviewDTO create(String signatureId, ReviewDTO dto, String username) {
+        checkScore("La nota", dto.rating(), true);
+        checkScore("La dificultad", dto.difficulty(), false);
+        checkScore("La carga de trabajo", dto.workload(), false);
+
         Signature signature = findSignature(signatureId);
 
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "No existe el usuario " + username));
 
-        if (!enrollmentRepository.existsByUserUsernameAndSignatureId(username, signatureId)) {
+        if (!userRepository.existsByUsernameAndDegrees_Id(username, signature.getDegree().getId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "Solo puedes reseñar asignaturas en las que estás matriculado");
+                    "Solo puedes reseñar asignaturas de tus grados. Esta es de «"
+                            + signature.getDegree().getName() + "»");
         }
         if (reviewRepository.existsBySignatureIdAndUserId(signatureId, user.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,

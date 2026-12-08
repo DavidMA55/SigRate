@@ -36,7 +36,8 @@ public class ReviewController {
             @ApiResponse(responseCode = "400", description = "La nota debe estar entre 1 y 5"),
             @ApiResponse(responseCode = "401", description = "Falta el token o ha caducado"),
             @ApiResponse(responseCode = "403", description = "La asignatura no es de ninguno de tus grados"),
-            @ApiResponse(responseCode = "404", description = "La asignatura no existe")
+            @ApiResponse(responseCode = "404", description = "La asignatura no existe"),
+            @ApiResponse(responseCode = "409", description = "Ya has reseñado esta asignatura")
     })
     @PostMapping
     public ResponseEntity<ReviewDTO> create(@PathVariable String signatureId,

@@ -179,6 +179,7 @@ dialog::backdrop{background:rgba(10,16,32,.55)}
     <button class="x" id="d-close" type="button" aria-label="Cerrar">×</button>
   </div>
   <div class="d-avg" id="d-avg"></div>
+  <div class="count" id="d-crit"></div>
   <div class="block">
     <h3>Mi lista</h3>
     <div class="seg" id="list-btns"></div>
@@ -192,8 +193,11 @@ dialog::backdrop{background:rgba(10,16,32,.55)}
   <div class="block">
     <h3>Escribir una reseña</h3>
     <div class="note" id="rev-note" hidden><p id="rev-note-t"></p><button class="btn" id="rev-note-b" type="button">Cambiar mis grados</button></div>
-    <form id="f-rev">
-      <fieldset><legend>Tu nota, de 1 a 5</legend><div class="rate" id="rate"></div></fieldset>
+    <p class="hint" id="rev-done" hidden>Ya has escrito una reseña de esta asignatura. ¡Gracias por opinar!</p>
+  <form id="f-rev">
+      <fieldset><legend>Nota general (1 = muy mala, 5 = muy buena)</legend><div class="rate" data-name="rating"></div></fieldset>
+      <fieldset><legend>Dificultad (1 = muy fácil, 5 = muy difícil)</legend><div class="rate" data-name="difficulty"></div></fieldset>
+      <fieldset><legend>Carga de trabajo (1 = muy poca, 5 = muchísima)</legend><div class="rate" data-name="workload"></div></fieldset>
       <label class="f">Comentario (opcional)<textarea name="text" rows="3" maxlength="500" placeholder="¿Qué te pareció la asignatura?"></textarea></label>
       <button class="btn" type="submit">Publicar reseña</button>
       <p class="msg" id="rev-msg" role="status"></p>
@@ -484,12 +488,14 @@ async function openSubject(s){
   $('#d-title').textContent = s.id;
   $('#d-sub').textContent = s.year + 'º curso, ' + degName(s.degreeId);
   $('#d-avg').replaceChildren();
+  $('#d-crit').textContent = '';
   $('#d-reviews').replaceChildren();
   setMsg('#list-msg', ''); setMsg('#rev-msg', '');
   renderListBtns();
   const own = auth.me.degreeIds.includes(s.degreeId);
   $('#rev-note').hidden = own;
   $('#f-rev').hidden = !own;
+  $('#rev-done').hidden = true;
   if (!own) $('#rev-note-t').textContent = 'Esta asignatura es de «' + degName(s.degreeId) + '». Solo puedes escribir reseñas sobre los grados en los que estás matriculado.';
   $('#dlg').showModal();
   await loadReviews();
@@ -544,7 +550,12 @@ $('#list-del').addEventListener('click', removeList);
 async function loadReviews(){
   const id = encodeURIComponent(cur.id), box = $('#d-reviews');
   try {
-    const [revs, avg] = await Promise.all([api('/signatures/' + id + '/reviews'), api('/signatures/' + id + '/reviews/average')]);
+    const [revs, st] = await Promise.all([api('/signatures/' + id + '/reviews'), api('/signatures/' + id + '/reviews/stats')]);
+    const avg = { average: st.rating || 0 };
+    const crit = [];
+    if (st.difficulty != null) crit.push('dificultad media ' + fmt(st.difficulty) + ' de 5');
+    if (st.workload != null) crit.push('carga de trabajo media ' + fmt(st.workload) + ' de 5');
+    $('#d-crit').textContent = crit.length ? crit.join(', ').replace(/^./, c => c.toUpperCase()) : '';
     state.avg[cur.id] = avg.average;
     const a = $('#d-avg');
     a.replaceChildren();
@@ -557,6 +568,11 @@ async function loadReviews(){
     }
     box.replaceChildren();
     if (!revs.length) box.append(empty('Nadie ha opinado todavía', 'Si es de tu grado, puedes ser la primera persona.'));
+    if (auth.me.degreeIds.includes(cur.degreeId)){
+      const done = revs.some(r => r.userId === auth.me.id);
+      $('#f-rev').hidden = done;
+      $('#rev-done').hidden = !done;
+    }
     revs.sort((x, y) => y.id - x.id).forEach(r => {
       const item = el('div', 'rev'), top = el('div', 'top2');
       const st = el('span', 'stars', stars(r.rating));
@@ -564,6 +580,7 @@ async function loadReviews(){
       top.append(el('strong', '', r.username || 'Usuario ' + r.userId), st,
         el('span', 'count', r.date ? new Date(r.date).toLocaleDateString('es-ES') : ''));
       item.append(top);
+      if (r.difficulty != null && r.workload != null) item.append(el('div', 'count', 'Dificultad ' + r.difficulty + ' de 5, carga de trabajo ' + r.workload + ' de 5'));
       if (r.text) item.append(el('p', '', r.text));
       box.append(item);
     });
@@ -573,12 +590,14 @@ async function loadReviews(){
   }
 }
 
-for (let i = 1; i <= 5; i++){
-  const l = el('label', 'pill'), r = document.createElement('input');
-  r.type = 'radio'; r.name = 'rating'; r.value = i; r.required = true;
-  l.append(r, el('span', '', String(i)));
-  $('#rate').append(l);
-}
+document.querySelectorAll('.rate').forEach(box => {
+  for (let i = 1; i <= 5; i++){
+    const l = el('label', 'pill'), r = document.createElement('input');
+    r.type = 'radio'; r.name = box.dataset.name; r.value = i; r.required = true;
+    l.append(r, el('span', '', String(i)));
+    box.append(l);
+  }
+});
 
 $('#f-rev').addEventListener('submit', async e => {
   e.preventDefault();
@@ -587,7 +606,7 @@ $('#f-rev').addEventListener('submit', async e => {
   setMsg('#rev-msg', '');
   try {
     await api('/signatures/' + encodeURIComponent(cur.id) + '/reviews', {
-      method: 'POST', body: JSON.stringify({ rating: Number(d.get('rating')), text: d.get('text').trim() })
+      method: 'POST', body: JSON.stringify({ rating: Number(d.get('rating')), difficulty: Number(d.get('difficulty')), workload: Number(d.get('workload')), text: d.get('text').trim() })
     });
     f.reset();
     setMsg('#rev-msg', 'Reseña publicada. ¡Gracias por opinar!', 'ok');

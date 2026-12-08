@@ -17,9 +17,9 @@ public record ReviewDTO(@Schema(description = "Id de la reseña", example = "12"
                         @Schema(description = "Nota de 1 a 5", example = "5", minimum = "1", maximum = "5")
                         int rating,
                         @Schema(description = "Dificultad de 1 a 5", example = "5", minimum = "1", maximum = "5")
-                        int difficulty,
+                        Integer difficulty,
                         @Schema(description = "Carga de trabajo de 1 a 5", example = "5", minimum = "1", maximum = "5")
-                        int workload,
+                        Integer workload,
                         @Schema(description = "Comentario opcional", example = "Muy buena asignatura, con prácticas útiles")
                         String text,
                         @Schema(description = "Fecha y hora de publicación", example = "2026-12-01T12:41:46", accessMode = Schema.AccessMode.READ_ONLY)

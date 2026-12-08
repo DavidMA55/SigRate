@@ -1,5 +1,4 @@
 -- El id de la asignatura es su nombre; si se repite en otro grado se añade el grado entre paréntesis.
-
 INSERT INTO degree (id, name) VALUES (1, 'Grao en Enxeñaría Informática') ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
 INSERT INTO degree (id, name) VALUES (2, 'Grao en Enxeñaría Química') ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
 INSERT INTO degree (id, name) VALUES (3, 'Grao en Intelixencia Artificial') ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
